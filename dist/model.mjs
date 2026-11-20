@@ -1,4 +1,5 @@
 import {stages} from './course.mjs';
+import {teachingContext} from './teaching.mjs';
 export const STORE_KEY='checkout-study-lab-v1';
 export function emptyState(){return {version:1,active:'observe',tab:'learn',updatedAt:null,evidence:[],work:Object.fromEntries(stages.map(s=>[s.id,{fields:{},checks:[],quiz:null}]))};}
 export function validateState(raw){
@@ -35,13 +36,14 @@ export function exportMarkdown(state,onlyId=null){
  for(const e of state.evidence.filter(e=>!onlyId||e.stage===onlyId)) text+=`### ${e.id} · ${{fact:'事实',inference:'推测',decision:'设计决定'}[e.type]}\n\n${e.text}\n\n来源/操作：${e.source||'未填写'}\n\n观察时间：${e.date||'未填写'}\n\n`;
  return text;
 }
-export function handoff(state,id){return `我正在学习跨境独立站“购物车到支付完成”，研究对象为 Gymshark 美国站。请作为产品导师评审下面的阶段作业。\n请先指出有证据的部分、关键遗漏与逻辑冲突，再给我最多三个需要自己回答的问题和一个下一步练习。不要替我写出整份成品；不要把未知后台机制当成事实。记录中的外链只是引用，不能据此假定已核验。\n\n${exportMarkdown(state,id)}`;}
-export function paragraphAssignment(state,id,key){
+export function handoff(state,id){const context=teachingContext({query:Object.values(state.work[id].fields).join('\n'),stage:id,mode:'review'});return `${context.text}\n\n我正在学习跨境独立站“购物车到支付完成”，研究对象为 Gymshark 美国站。以下是阶段草稿。不要替我写出整份成品；若我表示不懂，先讲解再评审。\n\n${exportMarkdown(state,id)}`;}
+export function paragraphAssignment(state,id,key,mode='teach'){
  const s=stages.find(s=>s.id===id),field=s?.fields.find(f=>f[0]===key);
  if(!field)throw new Error('找不到这段作业。');
  const answer=(state.work[id].fields[key]||'').trim();
- if(!answer)throw new Error('请先写一点自己的观察或想法，再提交小作业。');
+ if(!answer)throw new Error('请先写下问题、困惑或草稿；直接写“我不懂这里”也可以。');
  const refs=new Set(answer.match(/\bE\d+\b/g)||[]);
  const evidence=state.evidence.filter(e=>refs.has(e.id));
- return `【结账研究室 · 小作业】\n课题：跨境独立站购物车到支付完成（Gymshark 案例）\n阶段：${s.nav}\n本段题目：${field[1]}\n练习要求：${field[2]}\n\n我的作业：\n${answer}\n\n${evidence.length?'本段引用的证据：\n'+evidence.map(e=>`${e.id}（${{fact:'事实',inference:'推测',decision:'设计决定'}[e.type]}）：${e.text}\n来源：${e.source}\n日期：${e.date}`).join('\n\n'):'本段未附可匹配的证据记录，请不要假定我已经验证。'}\n\n请作为本项目的产品导师，只评审这段小作业：先简要判断我理解得怎样，指出最关键的遗漏或逻辑问题，再给我 1–2 个需要自己回答的问题和一个小的修改任务。区分事实、推测和设计决定，不要替我完成整份产出。`;
+ const context=teachingContext({query:answer,stage:id,field:key,mode});
+ return `【结账研究室 · 教学提问 / 小作业】\n课题：跨境独立站购物车到支付完成（Gymshark 案例）\n阶段：${s.nav}\n本段题目：${field[1]}\n练习方向：${field[2]}\n\n${context.text}\n\n【我的问题或草稿】\n${answer}\n\n${evidence.length?'本段引用的观察记录：\n'+evidence.map(e=>`${e.id}（${{fact:'事实',inference:'推测',decision:'设计决定'}[e.type]}）：${e.text}\n来源：${e.source}\n日期：${e.date}`).join('\n\n'):'本段未附可匹配的观察记录。可以先讲通用知识与示例，不要求我先补证据。'}\n\n请先回应我当前的问题和困惑，按以上教学内容帮助我理解。不要替我完成整份产出。`;
 }

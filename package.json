@@ -1,1 +1,1 @@
-{"name":"checkout-study-lab","private":true,"type":"module","scripts":{"test":"node --test model.test.mjs simulation.test.mjs submission.test.mjs","start":"python3 local_server.py --port 4173 --open"}}
+{"name":"checkout-study-lab","private":true,"type":"module","scripts":{"test":"node --test model.test.mjs simulation.test.mjs submission.test.mjs teaching.test.mjs","start":"python3 local_server.py --port 4173 --open"}}
