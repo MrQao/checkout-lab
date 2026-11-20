@@ -36,3 +36,12 @@ export function exportMarkdown(state,onlyId=null){
  return text;
 }
 export function handoff(state,id){return `我正在学习跨境独立站“购物车到支付完成”，研究对象为 Gymshark 美国站。请作为产品导师评审下面的阶段作业。\n请先指出有证据的部分、关键遗漏与逻辑冲突，再给我最多三个需要自己回答的问题和一个下一步练习。不要替我写出整份成品；不要把未知后台机制当成事实。记录中的外链只是引用，不能据此假定已核验。\n\n${exportMarkdown(state,id)}`;}
+export function paragraphAssignment(state,id,key){
+ const s=stages.find(s=>s.id===id),field=s?.fields.find(f=>f[0]===key);
+ if(!field)throw new Error('找不到这段作业。');
+ const answer=(state.work[id].fields[key]||'').trim();
+ if(!answer)throw new Error('请先写一点自己的观察或想法，再提交小作业。');
+ const refs=new Set(answer.match(/\bE\d+\b/g)||[]);
+ const evidence=state.evidence.filter(e=>refs.has(e.id));
+ return `【结账研究室 · 小作业】\n课题：跨境独立站购物车到支付完成（Gymshark 案例）\n阶段：${s.nav}\n本段题目：${field[1]}\n练习要求：${field[2]}\n\n我的作业：\n${answer}\n\n${evidence.length?'本段引用的证据：\n'+evidence.map(e=>`${e.id}（${{fact:'事实',inference:'推测',decision:'设计决定'}[e.type]}）：${e.text}\n来源：${e.source}\n日期：${e.date}`).join('\n\n'):'本段未附可匹配的证据记录，请不要假定我已经验证。'}\n\n请作为本项目的产品导师，只评审这段小作业：先简要判断我理解得怎样，指出最关键的遗漏或逻辑问题，再给我 1–2 个需要自己回答的问题和一个小的修改任务。区分事实、推测和设计决定，不要替我完成整份产出。`;
+}
