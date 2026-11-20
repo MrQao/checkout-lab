@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#142f36"><meta name="description" content="以 Gymshark 真实结账为研究对象，逐步练习流程、规则、原型、PRD 和数据方案。"><title>结账研究室 · 电商产品经理实战</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./lab.css"></head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="shell">
+ <aside class="sidebar" aria-label="课程导航">
+  <a class="brand" href="#roadmap"><span class="brand-icon" aria-hidden="true">C<span>↳</span></span><span>结账研究室<small>COMMERCE PRODUCT LAB</small></span></a>
+  <div class="course-label">你的实战课题</div><p class="course-title">从购物车<br>到支付完成</p><p class="sidebar-note">研究真实产品，做出自己的判断。</p>
+  <nav id="stages" aria-label="学习阶段"></nav>
+  <div class="sidebar-bottom"><button class="side-tool" data-view="cases"><span aria-hidden="true">◫</span> 真实案例与复刻练习</button><button class="side-tool" data-view="evidence"><span aria-hidden="true">▤</span> 证据笔记 <span id="evidence-count">0</span></button><button class="side-tool" data-view="roadmap"><span aria-hidden="true">◇</span> 学习地图</button><div class="sidebar-progress"><span>自评通过的阶段</span><strong id="progress-label">0 / 6</strong></div><progress id="overall-progress" max="6" value="0" aria-label="自评通过阶段"></progress><small>自评通过 ≠ 已掌握，交给导师检验。</small></div>
+ </aside>
+ <div class="workspace"><header class="topbar"><span>个人学习工作台 <span class="top-separator">/</span> Gymshark 结账研究</span><div><span id="save-state" role="status">记录保存在此浏览器</span><button class="button quiet small" id="backup">备份记录</button><button class="button quiet small" id="import-button">导入</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></header>
+ <main id="main" tabindex="-1"></main>
+ <footer>以观察为起点，以独立产出为目标。<span>记录仅保存在此浏览器，请定期备份。</span></footer>
+ </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="import-dialog"><h2>导入学习备份</h2><p>导入会替换当前浏览器的学习记录。建议先下载当前备份。</p><div class="dialog-actions"><button class="button quiet" id="import-cancel">取消</button><button class="button quiet" id="import-backup">先备份当前记录</button><button class="button primary" id="import-confirm">确认替换</button></div></dialog>
+<script type="module" src="./app.mjs"></script>
+</body></html>
