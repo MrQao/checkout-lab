@@ -36,7 +36,15 @@ export function exportMarkdown(state,onlyId=null){
  for(const e of state.evidence.filter(e=>!onlyId||e.stage===onlyId)) text+=`### ${e.id} · ${{fact:'事实',inference:'推测',decision:'设计决定'}[e.type]}\n\n${e.text}\n\n来源/操作：${e.source||'未填写'}\n\n观察时间：${e.date||'未填写'}\n\n`;
  return text;
 }
-export function handoff(state,id){const context=teachingContext({query:Object.values(state.work[id].fields).join('\n'),stage:id,mode:'review'});return `${context.text}\n\n我正在学习跨境独立站“购物车到支付完成”，研究对象为 Gymshark 美国站。以下是阶段草稿。不要替我写出整份成品；若我表示不懂，先讲解再评审。\n\n${exportMarkdown(state,id)}`;}
+export function handoff(state,id){
+ const s=stages.find(s=>s.id===id);if(!s)throw new Error('找不到这个学习阶段。');
+ const w=state.work[id],st=status(state,s),draft=Object.values(w.fields).join('\n');
+ const context=teachingContext({query:draft,stage:id,mode:'practice'});
+ const quiz=w.quiz===null?'尚未作答':`已选：${s.quiz.choices[w.quiz]}\n本次理解检查：${w.quiz===s.quiz.answer?'选项正确':'需要讲解'}\n参考讲解：${s.quiz.why}`;
+ const referenced=new Set(draft.match(/\bE\d+\b/g)||[]);
+ const crossEvidence=state.evidence.filter(e=>e.stage!==id&&referenced.has(e.id));
+ return `【结账研究室 · 整阶段进度指导】\n当前阶段：${s.nav}\n学习目标：${s.ability}\n计划产出：${s.output}\n草稿填写：${st.filled}/${s.fields.length} 项\n自评勾选：${w.checks.length}/${s.criteria.length} 项（自评不代表老师认证）\n记录更新时间：${state.updatedAt||'尚未记录'}\n\n${context.text}\n\n【理解检查】\n题目：${s.quiz.q}\n${quiz}\n\n【本阶段全部草稿、自评与证据】\n${exportMarkdown(state,id)}${crossEvidence.length?'\n## 本阶段引用的其他阶段证据\n\n'+crossEvidence.map(e=>`${e.id} · ${{fact:'事实',inference:'推测',decision:'设计决定'}[e.type]}\n${e.text}\n来源：${e.source||'未填写'}\n日期：${e.date||'未填写'}`).join('\n\n'):''}\n\n请根据整阶段进度帮我继续学习：先概括我目前走到哪里，结合草稿和理解检查讲清最需要补的一点，再建议一个现在可做的下一步。尚未填写只是进度，不是错误；没有草稿时先入门讲解。不要替我写出整份成品，也不要逐栏审问或强制补齐所有项目。`;
+}
 export function paragraphAssignment(state,id,key,mode='teach'){
  const s=stages.find(s=>s.id===id),field=s?.fields.find(f=>f[0]===key);
  if(!field)throw new Error('找不到这段作业。');

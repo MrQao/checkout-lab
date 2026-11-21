@@ -127,7 +127,7 @@ if __name__ == '__main__':
         raise SystemExit('未找到本机 Codex。请先打开已安装的 Codex/ChatGPT 桌面应用。')
     server = ThreadingHTTPServer(('127.0.0.1', args.port), make_handler(codex, secrets.token_urlsafe(32)))
     print(f'学习工作台：http://127.0.0.1:{args.port}', flush=True)
-    print('本段小作业固定提交到此项目会话；关闭此窗口会停止本地服务。', flush=True)
+    print('指导按钮会打开本项目新对话并预填内容；关闭此窗口会停止本地页面服务。', flush=True)
     if args.open:
         webbrowser.open(f'http://127.0.0.1:{args.port}')
     try:

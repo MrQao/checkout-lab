@@ -1,25 +1,27 @@
 export const PROJECT_CHAT='codex://threads/01a1f80c-7358-7d10-8783-0b828d2a1d60';
+export const PROJECT_PATH='/Users/mrqao/PycharmProjects/shopify_learn';
+export function buildDraftLink(prompt){
+ if(typeof prompt!=='string'||!prompt.trim())throw new Error('请先填写问题或草稿。');
+ return `codex://threads/new?path=${encodeURIComponent(PROJECT_PATH)}&prompt=${encodeURIComponent(prompt)}`;
+}
 export function createSubmitter({buildAssignment,toast,download}){
- let bridge=null;
- const sent=new Map(),pending=new Set(),uncertain=new Set();
- const label=()=>bridge?'发给 GPT · 本段小作业':'复制本段并返回项目会话';
- function updateLabels(){document.querySelectorAll('[data-submit-paragraph]').forEach(b=>{b.textContent=label();});document.querySelectorAll('[data-submit-mode]').forEach(el=>el.textContent=bridge?'已连接当前项目会话，点击即可排队提交本段作业。':'当前为文件/在线模式：复制后打开项目会话，粘贴并发送。直接发送请使用本地运行版。');}
- async function detect(){if(!['http:','https:'].includes(location.protocol)||!['127.0.0.1','localhost'].includes(location.hostname))return;try{const r=await fetch('/api/assignment-config',{cache:'no-store'});if(r.ok){const c=await r.json();if(c.threadId==='01a1f80c-7358-7d10-8783-0b828d2a1d60'&&typeof c.csrf==='string')bridge=c;}}catch(e){}updateLabels();}
- async function submit(button,key){
-  let prompt;try{prompt=buildAssignment(key);}catch(e){toast(e.message);return;}
-  if(pending.has(key))return;
-  const message=document.querySelector(`[data-submit-status="${key}"]`);
-  if(!bridge){try{await navigator.clipboard.writeText(prompt);if(message)message.textContent='已复制本段小作业。打开项目会话后粘贴并发送。';toast('本段已复制，请打开项目会话粘贴发送。');}catch(e){download(prompt,'本段小作业.txt','text/plain;charset=utf-8');if(message)message.textContent='复制未获允许，已下载本段作业。请将文件内容粘贴到项目会话。';}return;}
-  if(sent.get(key)===prompt){if(message)message.textContent='这一版已提交，修改内容后可以再次提交。';toast('这一版已经提交，请先查看项目会话的反馈。');return;}
-  if(uncertain.has(key)){if(message)message.textContent='上次提交结果未知，请先打开项目会话核对，再刷新此页。';return;}
-  pending.add(key);button.disabled=true;button.textContent='正在提交…';if(message)message.textContent='正在将本段小作业提交到当前项目会话…';
-  try{
-   const response=await fetch('/api/assignments',{method:'POST',headers:{'Content-Type':'application/json','X-Assignment-CSRF':bridge.csrf},body:JSON.stringify({prompt,requestId:crypto.randomUUID()})});
-   const result=await response.json();
-   if(!response.ok){if(result.uncertain)uncertain.add(key);throw new Error(result.error||'提交未完成，请检查本地服务。');}
-   sent.set(key,prompt);if(message)message.textContent=result.message;toast(result.message);
-  }catch(e){if(e instanceof TypeError)uncertain.add(key);if(message)message.textContent=uncertain.has(key)?'连接中断或处理超时，提交结果未知。请先打开项目会话核对，避免重复提交。':e.message;toast(uncertain.has(key)?'提交结果未知，请先到项目会话核对。':e.message);}
-  finally{pending.delete(key);button.disabled=false;button.textContent=label();}
+ const label=(key='')=>key==='__stage'?'将整阶段进度发给 GPT 指导':'打开新对话 · 本段指导';
+ function updateLabels(){
+  document.querySelectorAll('[data-submit-paragraph]').forEach(b=>{b.textContent=label();});
+  document.querySelectorAll('[data-submit-stage]').forEach(b=>{b.textContent=label('__stage');});
+  document.querySelectorAll('[data-submit-mode]').forEach(el=>{el.textContent='点击会打开本项目的新对话并预填内容，检查后由你发送。需要此电脑已安装 Codex 桌面应用。';});
  }
- return {label,detect,updateLabels,submit};
+ function submit(button,key){
+  try{
+   const prompt=buildAssignment(key),url=buildDraftLink(prompt);
+   const link=document.createElement('a');link.href=url;document.body.append(link);link.click();link.remove();
+   const message=document.querySelector(`[data-submit-status="${key}"]`);
+   if(message)message.textContent='已请求打开本项目的新对话并填入内容，尚未发送。若没有打开，可复制内容后手动粘贴。';
+   toast('正在打开新对话；请检查输入框内容后点击发送。');
+  }catch(e){toast(e.message);}
+ }
+ async function copyDraft(key){
+  try{const prompt=buildAssignment(key);try{await navigator.clipboard.writeText(prompt);toast('内容已复制，可粘贴到本项目的新对话。');}catch(e){download(prompt,key==='__stage'?'整阶段进度.txt':'本段指导.txt','text/plain;charset=utf-8');toast('已下载指导材料，可将文件内容粘贴到新对话。');}}catch(e){toast(e.message);}
+ }
+ return {label,updateLabels,submit,copyDraft,detect:updateLabels};
 }
