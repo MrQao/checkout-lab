@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test model.test.mjs simulation.test.mjs submission.test.mjs teaching.test.mjs studio.test.mjs chat.test.mjs",
+    "test": "node --test model.test.mjs simulation.test.mjs submission.test.mjs teaching.test.mjs studio.test.mjs chat.test.mjs curriculum.test.mjs",
     "start": "python3 local_server.py --port 4173 --open",
     "build": "node scripts/build-worker.mjs"
   }
