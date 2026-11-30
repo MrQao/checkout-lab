@@ -21,7 +21,7 @@ function tokens(text){
 export function retrieveLessons({query='',stage='',field='',limit=3}={}){
  const text=String(query).toLowerCase(),q=tokens(text);
  const ranked=lessons.map(lesson=>{
-  const title=tokens(lesson.title),body=tokens(lesson.explanation+' '+lesson.tags.join(' '));
+  const title=tokens(lesson.title),body=tokens(lesson.explanation+' '+lesson.tags.join(' ')+' '+(lesson.deepDive||[]).map(s=>s.body).join(' '));
   let semantic=0;
   for(const term of q){if(title.has(term))semantic+=3;else if(body.has(term))semantic+=0.6;}
   const matched=lesson.tags.filter(tag=>text.includes(tag.toLowerCase()));
@@ -42,6 +42,6 @@ export function teachingMode(answer,requested='auto'){
 export function teachingContext({query,stage,field,mode='auto'}={}){
  const selected=retrieveLessons({query,stage,field}),resolved=teachingMode(query||'',mode);
  const action={teach:'先讲清楚：直接解释当前问题与必要基础，给一个局部例子；可以暂时不布置作业。',practice:'带练一小步：先演示一个局部，再邀请我完成一个相近的小动作；不会时回到讲解。',review:'温和评审草稿：先回应思路，再挑一个最值得改进的问题，解释原因并给局部示范；无需打分。'}[resolved];
- const blocks=selected.map(({lesson:l,reason})=>`[${l.id}] ${l.title}\n选择原因：${reason}\n讲解：${l.explanation}\n业务价值：${l.why}\n${l.example}\n可选练习：${l.exercise}\n适用边界：${l.boundary}${l.method?"\n分析方法："+l.method+"\n产出与质量标准："+l.deliverable+"；"+l.assessment:""}${l.chapterReferences?"\n延伸阅读（仅支持各自标注范围）："+l.chapterReferences.map(r=>r.title+" "+r.url+"；范围："+r.scope).join("\n"):""}\n${l.sources.map(id=>{const s=sources[id];return `来源：${s.title} ${s.url}（核对 ${s.checked}；${s.scope}）`;}).join('\n')||'来源：课程原创教学说明与示例，非案例站事实。'}`).join('\n\n');
+ const blocks=selected.map(({lesson:l,reason})=>`[${l.id}] ${l.title}\n选择原因：${reason}\n讲解：${l.explanation}\n业务价值：${l.why}\n${l.example}\n可选练习：${l.exercise}\n深入分析：${(l.deepDive||[]).map(s=>s.heading+"："+s.body).join("\n")}\n适用边界：${l.boundary}${l.method?"\n分析方法："+l.method+"\n产出与质量标准："+l.deliverable+"；"+l.assessment:""}${l.chapterReferences?"\n延伸阅读（仅支持各自标注范围）："+l.chapterReferences.map(r=>r.title+" "+r.url+"；范围："+r.scope).join("\n"):""}\n${l.sources.map(id=>{const s=sources[id];return `来源：${s.title} ${s.url}（核对 ${s.checked}；${s.scope}）`;}).join('\n')||'来源：课程原创教学说明与示例，非案例站事实。'}`).join('\n\n');
  return {mode:resolved,selected,text:`【教学约定】\n${TEACHING_POLICY}\n\n当前方式：${action}\n\n【按本次问题检索的教学内容 · ${KNOWLEDGE_VERSION}】\n${blocks||'资料库未命中相关内容。请直接说明资料缺口，必要时查官方资料，不硬套其他课题。'}`};
 }

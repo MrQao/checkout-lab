@@ -12,3 +12,10 @@ test('professional lesson and chapter fit the AI context with references and met
  const messages=buildChatMessages([{role:'user',content:'研究问题如何决定访谈对象和证据类型？'}],{lesson:l.id,academy:{track:'pm',lesson:l,chapter}});
  assert.match(messages[0].content,/GOV.UK/);assert.match(messages[0].content,/招募/);validateChatPayload({model:'deepseek-flash',messages});
 });
+
+test('each chapter has two distinct diagrams with valid relationships and expanded lesson reasoning',async()=>{
+ const {chapterDiagrams}=await import('./dist/diagram-data.mjs');const {chapterFigures}=await import('./dist/diagram-gallery.mjs');
+ assert.equal(chapterDiagrams.length,24);assert.equal(new Set(chapterDiagrams.map(d=>d.title)).size,24);
+ for(const c of curriculumChapters){const ds=chapterDiagrams.filter(d=>d.chapter===c.id);assert.equal(ds.length,2);for(const d of ds)for(const [a,b,label] of d.edges){assert.ok(d.nodes[a]&&d.nodes[b]&&label);}assert.match(chapterFigures(c),/<svg/);}
+ for(const l of academyLessons){assert.equal(l.deepDive.length,3);const chapter=curriculumChapters.find(c=>c.id===l.chapterId);const messages=buildChatMessages([{role:'user',content:'请逐步解释本课案例的取舍'}],{lesson:l.id,academy:{lesson:l,chapter,diagrams:chapterDiagrams.filter(d=>d.chapter===chapter.id)}});validateChatPayload({model:'deepseek-flash',messages});}
+});
