@@ -9,9 +9,9 @@ parts = []
 for name in modules:
     source = (dist / f'{name}.mjs').read_text()
     exports = re.findall(r'^export (?:const|function) (\w+)', source, re.M)
-    source = re.sub(r"import \{([^}]+)\} from './(\w+)\.mjs';", r'const {\1}=__\2;', source)
+    source = re.sub(r"import \{([^}]+)\} from './([\w-]+)\.mjs';", lambda m: 'const {' + m.group(1) + '}=__' + m.group(2).replace('-', '_') + ';', source)
     source = re.sub(r'^export ', '', source, flags=re.M)
-    parts.append(f'const __{name}=(()=>{{\n{source}\nreturn {{{",".join(exports)}}};\n}})();')
+    parts.append(f'const __{name.replace(chr(45), chr(95))}=(()=>{{\n{source}\nreturn {{{",".join(exports)}}};\n}})();')
 css = '\n'.join((dist / f).read_text() for f in ['style.css', 'lab.css'])
 css = re.sub(r'@import[^;]+;', '', css)
 html = (dist / 'index.html').read_text()
