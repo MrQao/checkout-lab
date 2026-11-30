@@ -6,7 +6,7 @@ export function validateState(raw){
  if(!raw || raw.version!==1 || !raw.work || typeof raw.work!=='object' || !Array.isArray(raw.evidence)) throw new Error('备份格式不受支持，请选择本工作台导出的 JSON 文件。');
  const result=emptyState();
  result.active=stages.some(s=>s.id===raw.active)?raw.active:'observe';
- result.tab=['learn','work','review','evidence','roadmap','cases'].includes(raw.tab)?raw.tab:'learn';
+ result.tab=['learn','work','review','evidence','roadmap','cases','academy'].includes(raw.tab)?raw.tab:'learn';
  result.updatedAt=typeof raw.updatedAt==='string'?raw.updatedAt:null;
  if(raw.evidence.length>1000) throw new Error('证据条目过多，未导入。');
  const ids=new Set();

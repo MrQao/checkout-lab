@@ -1,3 +1,4 @@
+import {academyLessons} from './academy-data.mjs';
 // Authored teaching notes. Official sources support only the indicated platform facts.
 export const KNOWLEDGE_VERSION='2026-11-23.1';
 export const sources={
@@ -8,6 +9,7 @@ export const sources={
  ga4:{title:'Google Analytics · Ecommerce',url:'https://developers.google.com/analytics/devguides/collection/ga4/ecommerce',checked:'2026-11-20',scope:'GA4 事件参考，不代表案例商家的实际埋点'}
 };
 export const lessons=[
+ ...academyLessons,
  {id:'T01',title:'先理解业务，再用产出检验理解',stages:['observe'],fields:['scope','path'],tags:['入门','怎么学','学什么','产品经理','报告','学习目的','不知道','不懂','看不懂'],
  explanation:'这门课要练的是解释买家怎样完成购买、商家与支付服务各负责什么、异常时如何继续，以及如何判断方案有效。报告只是把这些理解记录下来。观察之后要接着说明记录如何帮助梳理规则、设计反馈或编写验收，不能长期停留在抄页面和改措辞。新手缺少概念时先讲概念，再示范局部，最后邀请尝试；不会并不需要先交出完整答案。',
  why:'产品经理要让不同角色对同一套业务行为达成理解，文档和图只是沟通工具。',

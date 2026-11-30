@@ -44,3 +44,11 @@ test('AI receives the current order, payment method, inventory and explicit simu
  assert.match(messages[0].content,/LAB-ORDER-001/);assert.match(messages[0].content,/paypal/);assert.match(messages[0].content,/"reserved":3/);assert.match(messages[0].content,/不是 Gymshark 真实系统/);validateChatPayload({model:'deepseek-flash',messages});
  deliverWebhook(s);messages=buildChatMessages([{role:'user',content:'现在库存怎么变了？'}],{simulation:simulationContext(s)});assert.match(messages[0].content,/"sold":3/);assert.match(messages[0].content,/"reserved":0/);
 });
+
+test('product management questions retrieve academy material and experimental results reach the AI',async()=>{
+ const {academyLessons}=await import('./dist/academy-data.mjs');const {experiments}=await import('./dist/academy.mjs');
+ assert.equal(academyLessons.filter(l=>l.track==='pm').length,12);assert.equal(academyLessons.filter(l=>l.track==='commerce').length,12);
+ const {retrieveLessons}=await import('./dist/teaching.mjs');assert.ok(retrieveLessons({query:'需求优先级怎么排'}).some(r=>r.lesson.id==='P05'));
+ const lab=experiments.find(e=>e.id==='promotion');const p={price:100,cost:60,discount:40,orders:200,subsidy:5};assert.equal(lab.calc(p)[2][1],'-1000.00');
+ const messages=buildChatMessages([{role:'user',content:'我应该做哪个需求？'}],{academy:{track:'pm',lesson:academyLessons.find(l=>l.id==='P05'),experiment:{parameters:p,results:lab.calc(p)}}});assert.match(messages[0].content,/-1000/);validateChatPayload({model:'deepseek-flash',messages});
+});

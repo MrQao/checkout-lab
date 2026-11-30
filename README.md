@@ -59,3 +59,9 @@ DeepSeek 接口与模型名称依据：<https://api-docs.deepseek.com/>（2026-1
 每次 AI 提问会重新获取当前模拟快照：页面、后台模块、商品、金额、订单、各支付尝试、库存、退款、履约、通知、最近事件和 R01–R07 规则。即使用户切回课程也能询问刚才的模拟；模型必须将其作为自设计教学后台，不得冒充 Gymshark 内部事实。
 
 外观参考：<https://www.gymshark.com/products/gymshark-arrival-t-shirt-black-ss22>；公开支付说明：<https://www.gymshark.com/pages/terms-and-conditions>、<https://support.gymshark.com/en/articles/11184354-klarna>（2026-11-30 核对；不保证所有地区、设备展示相同入口）。
+
+## 双主线学院与扩展实验
+
+默认首页优先展示产品经理学院，另有电商业务学院；各12个原创主题，每课含概念、场景、四种视角、判断解释和可选笔记。新内容统一加入教学检索，AI接入当前课程、笔记和实验参数。旧有15篇结账短课和六阶段草稿集中在结账实战项目，原存档保留。
+
+交互实验涵盖需求优先级、发布护栏、访谈样本、促销贡献、库存供需、拆包履约、退款回补、漏斗口径。每个都有可调参数、实时计算、模型边界和对照任务，支持记录一组对照；参数及对照保存在 academy-experiments-v1，学院笔记保存在 commerce-academy-notes-v1，可单独导出。模拟数据不是经营结论或统计显著性。
