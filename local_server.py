@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import threading
 import webbrowser
+from chat_backend import relay_chat
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PROJECT_THREAD = '01a1f80c-7358-7d10-8783-0b828d2a1d60'
@@ -66,12 +67,30 @@ def make_handler(executable, csrf):
                 return self.json_response(404, {'error': '不存在的接口。'})
             super().do_GET()
 
+        def do_chat(self):
+            if self.headers.get_content_type() != 'application/json':
+                return self.json_response(415, {'error': '请求格式错误。'})
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 0 < size <= MAX_BODY:
+                    return self.json_response(413, {'error': '聊天内容过长，请开启新对话。'})
+                payload = json.loads(self.rfile.read(size))
+            except (ValueError, TypeError, UnicodeDecodeError):
+                return self.json_response(400, {'error': '聊天请求格式不正确。'})
+            code, result = relay_chat(payload, self.headers.get('Authorization', ''))
+            try:
+                self.json_response(code, result)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # The learner stopped waiting or closed the panel.
+
         def do_POST(self):
             origin = self.headers.get('Origin')
             expected = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
             token = self.headers.get('X-Assignment-CSRF', '')
             if not self.valid_host() or origin not in expected or not hmac.compare_digest(token, csrf):
                 return self.json_response(403, {'error': '请在本地学习网站中点击提交。'})
+            if self.path == '/api/chat':
+                return self.do_chat()
             if self.path != '/api/assignments':
                 return self.json_response(404, {'error': '不存在的接口。'})
             if self.headers.get_content_type() != 'application/json':

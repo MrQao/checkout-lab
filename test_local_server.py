@@ -38,13 +38,24 @@ class BridgeTests(unittest.TestCase):
         self.server.server_close()
         self.worker.join()
 
-    def post(self, payload, origin=None, token='test-token'):
+    def post(self, payload, origin=None, token='test-token', path='/api/assignments', authorization=''):
         c = http.client.HTTPConnection('127.0.0.1', self.server.server_port)
-        c.request('POST', '/api/assignments', json.dumps(payload), {'Content-Type':'application/json', 'Origin':origin or self.origin, 'X-Assignment-CSRF':token})
+        c.request('POST', path, json.dumps(payload), {'Content-Type':'application/json', 'Origin':origin or self.origin, 'X-Assignment-CSRF':token, 'Authorization':authorization})
         response = c.getresponse()
         result = response.status, json.loads(response.read())
         c.close()
         return result
+
+    @patch.object(app, 'relay_chat')
+    def test_chat_endpoint_checks_origin_and_forwards_key_without_storing(self, relay):
+        relay.return_value = (200, {'content': '讲解', 'truncated': False})
+        payload = {'model': 'deepseek-flash', 'messages': []}
+        self.assertEqual(self.post(payload, path='/api/chat', authorization='Bearer test-key')[0], 200)
+        relay.assert_called_once_with(payload, 'Bearer test-key')
+        relay.reset_mock()
+        self.assertEqual(self.post(payload, path='/api/chat', origin='https://other.example')[0], 403)
+        self.assertEqual(self.post(payload, path='/api/chat', token='wrong')[0], 403)
+        relay.assert_not_called()
 
     @patch.object(app, 'queue_assignment')
     def test_submission_and_idempotency(self, queue):

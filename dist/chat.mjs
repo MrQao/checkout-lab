@@ -1,0 +1,78 @@
+import {buildChatMessages,CHAT_MODELS} from './chat-core.mjs';
+import {retrieveLessons} from './teaching.mjs';
+import {sources} from './lessons.mjs';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function createChat({getContext}){
+ const root=document.createElement('div');root.id='chat-widget';document.body.append(root);
+ let opened=false,settings=false,key='',model=CHAT_MODELS[0],messages=[],draft='',busy=false,issue='',controller=null;
+ function render(){
+  const ctx=getContext();
+  root.innerHTML=`<button id="chat-launcher" aria-expanded="${opened}" aria-controls="chat-panel"><span aria-hidden="true">✧</span> 问问老师${opened?' −':' +'}</button><section id="chat-panel" class="chat-panel" aria-label="AI 学习小窗" ${opened?'':'hidden'}><header class="chat-header"><div><strong>结账小老师 <span>✧</span></strong><small>${key?'DeepSeek · 页面内对话':'教材模式 · 配置 Key 后启用 AI'}</small></div><button id="chat-settings-toggle" aria-label="聊天设置" aria-expanded="${settings}" ${busy?'disabled':''}>⚙</button><button id="chat-close" aria-label="收起聊天小窗">×</button></header><div class="chat-context"><span>正在学 · ${esc(ctx.label||'学习首页')}</span><button id="chat-clear" ${busy||!messages.length?'disabled':''}>新对话</button></div>
+  <form id="chat-settings" class="chat-settings" ${settings?'':'hidden'}><label for="chat-key">DeepSeek API Key</label><input id="chat-key" type="password" autocomplete="off" spellcheck="false" maxlength="256" placeholder="${key?'已配置，填入可替换':'粘贴你的 API Key'}" ${busy?'disabled':''}><label for="chat-model">模型</label><select id="chat-model" ${busy?'disabled':''}>${CHAT_MODELS.map(m=>`<option value="${m}" ${m===model?'selected':''}>${m===CHAT_MODELS[0]?'Flash · 日常讲解':'Pro · 复杂分析'}</option>`).join('')}</select><p>Key 仅在本页内存中保留，刷新需重填。发送时，经本平台转发给 DeepSeek；问题、最近对话与相关教材会一并发送。</p><div><button class="button primary small" type="submit" ${busy?'disabled':''}>应用设置</button><button class="button quiet small" id="chat-forget" type="button" ${busy?'disabled':''}>清除 Key</button><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 Key ↗</a></div></form>
+  <div class="chat-messages" role="log" aria-label="聊天记录" aria-live="polite" aria-relevant="additions text">${!messages.length?`<div class="chat-welcome"><span>✧</span><h3>哪里没懂，直接问。</h3><p>我会结合你正在看的课程讲解。可以从一个小问题开始。</p><div>${['没付款也会有订单吗？','没有商家后台怎么学？','支付超时为什么不能再付？'].map(q=>`<button data-chat-question="${q}">${q} ↗</button>`).join('')}</div></div>`:messages.map(m=>`<article class="chat-message ${m.role}"><small>${m.role==='user'?'你':m.local?'教材摘录 · 非 AI 回答':'小老师 · DeepSeek'}</small><div>${esc(m.content)}</div></article>`).join('')}${busy?'<div class="chat-thinking" role="status">✧ 正在结合课程思考…</div>':''}</div>
+  <div class="chat-error" role="status" ${issue?'':'hidden'}>${esc(issue)}${messages.at(-1)?.role==='user'&&!busy?'<button id="chat-retry">重试本次问题</button>':''}</div><form id="chat-form"><label class="sr-only" for="chat-input">向 AI 老师提问</label><textarea id="chat-input" maxlength="4000" rows="2" placeholder="写下问题，Enter 发送，Shift + Enter 换行">${esc(draft)}</textarea><div class="chat-composer-foot"><span>${key?'发送到 DeepSeek · 课程上下文已开启':'未配置 Key · 只查找本地教材'}</span>${busy?'<button class="button quiet small" type="button" id="chat-stop">停止</button>':'<button class="button primary small" type="submit">发送 ↑</button>'}</div></form></section>`;
+  const log=root.querySelector('.chat-messages');log.scrollTop=log.scrollHeight;
+ }
+ function open(prefill=''){opened=true;if(prefill)draft=prefill;render();root.querySelector('#chat-input').focus();}
+ function close(){opened=false;render();root.querySelector('#chat-launcher').focus();}
+ async function send(retry=false){
+  if(busy)return;
+  const question=retry?messages.at(-1)?.content:draft.trim();
+  if(!question)return;
+  if(!retry){messages.push({role:'user',content:question});draft='';}
+  issue='';
+  const ctx=getContext();
+  if(!key){
+   const found=retrieveLessons({query:question,stage:ctx.stage});
+   messages.push({role:'assistant',local:true,content:found.length?found.map(({lesson:l})=>`${l.id} · ${l.title}\n\n${l.explanation}\n\n${l.example}\n\n适用边界：${l.boundary}${l.sources.length?'\n资料：'+l.sources.map(id=>sources[id].url).join('\n'):''}`).join('\n\n——\n\n'):'现有教材里没有找到相关讲解。你可以在设置中填入 DeepSeek API Key，启用 AI 对话。'});
+   render();root.querySelector('#chat-input').focus();return;
+  }
+  if(location.protocol==='file:'){issue='离线文件可以查看教材。使用 AI 聊天请打开本地服务或线上平台。';render();return;}
+  busy=true;controller=new AbortController();const activeController=controller;
+  const timeout=setTimeout(()=>activeController.abort('timeout'),90000);
+  render();
+  try{
+   const headers={'Content-Type':'application/json','Authorization':'Bearer '+key};
+   if(['127.0.0.1','localhost'].includes(location.hostname)){
+    const config=await fetch('/api/assignment-config',{signal:activeController.signal});
+    if(!config.ok)throw new Error('本地服务尚未就绪，请重新启动结账研究室。');
+    headers['X-Assignment-CSRF']=(await config.json()).csrf;
+   }
+   const response=await fetch('/api/chat',{method:'POST',headers,body:JSON.stringify({model,messages:buildChatMessages(messages.filter(m=>!m.local),ctx)}),signal:activeController.signal});
+   const data=await response.json().catch(()=>({error:'服务返回格式异常，请重新启动本地服务或稍后再试。'}));
+   if(!response.ok)throw new Error(data.error||'暂时无法获得回答，请稍后重试。');
+   if(typeof data.content!=='string'||!data.content.trim())throw new Error('没有收到回答正文，请重试。');
+   messages.push({role:'assistant',content:data.content});
+   if(data.truncated)issue='本次回答达到长度上限，可继续追问“请继续”。';
+  }catch(e){issue=activeController.signal.aborted?(activeController.signal.reason==='timeout'?'等待超过 90 秒，可以手动重试。':'已停止等待。再次发送会发起一次新的请求。'):e.message||'连接失败，请检查网络后重试。';}
+  finally{clearTimeout(timeout);busy=false;controller=null;render();if(opened)root.querySelector('#chat-input').focus();}
+ }
+ root.addEventListener('input',e=>{if(e.target.id==='chat-input')draft=e.target.value;});
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='chat-launcher'){if(opened)close();else open();}
+  if(b.id==='chat-close')close();
+  if(b.id==='chat-settings-toggle'){settings=!settings;render();if(settings)root.querySelector('#chat-key').focus();}
+  if(b.id==='chat-forget'){key='';issue='Key 已清除。当前为教材模式。';render();}
+  if(b.id==='chat-clear'&&!busy){messages=[];issue='';draft='';render();root.querySelector('#chat-input').focus();}
+  if(b.id==='chat-stop')controller?.abort('stopped');
+  if(b.id==='chat-retry')send(true);
+  if(b.dataset.chatQuestion){draft=b.dataset.chatQuestion;render();root.querySelector('#chat-input').focus();}
+ });
+ root.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='chat-form')send();
+  if(e.target.id==='chat-settings'){
+   const value=root.querySelector('#chat-key').value.trim();
+   if(value&&!/^[^\s]{8,256}$/.test(value)){issue='Key 格式不正确，请重新粘贴。';render();return;}
+   if(value)key=value;
+   model=root.querySelector('#chat-model').value;settings=false;issue=key?'已应用设置。发送问题后会调用你的 DeepSeek API。':'尚未填写 Key，当前为教材模式。';render();root.querySelector('#chat-input').focus();
+  }
+ });
+ root.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&opened){e.preventDefault();close();}
+  if(e.target.id==='chat-input'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}
+ });
+ render();
+ return {open,refresh(){if(opened&&!busy){const label=root.querySelector('.chat-context>span');if(label)label.textContent='正在学 · '+(getContext().label||'学习首页');}}};
+}
