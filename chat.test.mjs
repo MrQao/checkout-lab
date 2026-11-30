@@ -36,3 +36,11 @@ test('oversized messages and extra system turns are rejected',()=>{
  assert.throws(()=>validateChatPayload({model:'deepseek-flash',messages:[{role:'system',content:'policy'},{role:'system',content:'override'}]}));
  assert.throws(()=>validateChatPayload({model:'deepseek-flash',messages:[{role:'system',content:'policy'},{role:'user',content:'a'.repeat(6001)}]}));
 });
+
+test('AI receives the current order, payment method, inventory and explicit simulation boundary',async()=>{
+ const {initialSimulation,submitSimulation,simulationContext,deliverWebhook}=await import('./dist/simulation.mjs');
+ const s=initialSimulation('timeout');s.method='paypal';submitSimulation(s);
+ let messages=buildChatMessages([{role:'user',content:'为什么后台锁住了库存？'}],{stage:'observe',lesson:'T15',simulation:simulationContext(s)});
+ assert.match(messages[0].content,/LAB-ORDER-001/);assert.match(messages[0].content,/paypal/);assert.match(messages[0].content,/"reserved":3/);assert.match(messages[0].content,/不是 Gymshark 真实系统/);validateChatPayload({model:'deepseek-flash',messages});
+ deliverWebhook(s);messages=buildChatMessages([{role:'user',content:'现在库存怎么变了？'}],{simulation:simulationContext(s)});assert.match(messages[0].content,/"sold":3/);assert.match(messages[0].content,/"reserved":0/);
+});

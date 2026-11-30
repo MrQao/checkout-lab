@@ -36,6 +36,7 @@ const caseLab=createCases({toast,onSaveEvidence(record){const number=Math.max(0,
 function render(){sidebar();chat.refresh();if(state.tab==='cases'){caseLab.render();return;}if(state.tab==='roadmap')renderMap();else if(state.tab==='evidence')renderEvidence();else renderStage();submitter.updateLabels();}
 document.addEventListener('click',event=>{
  const button=event.target.closest('button,a');if(!button)return;
+ if(button.dataset.askSim){chat.open(button.dataset.askSim);return;}
  if(button.dataset.openChatKey){const k=button.dataset.openChatKey;const l=lessons.find(l=>l.id===getChatContext().lesson);chat.open((l?'我在学 '+l.title+'。\n'+l.exercise+'\n':'')+(state.work[state.active].fields[k]?'我的想法：'+state.work[state.active].fields[k]:'请先帮我讲清楚这个问题。'));return;}
  if(button.dataset.courseLesson){const l=lessons.find(x=>x.id===button.dataset.courseLesson);if(l){selectedLesson=l.id;navigate(l.stages.includes(state.active)?state.active:l.stages[0]);}return;}
  if(button.dataset.submitStage){submitter.submit(button,'__stage');return;}
@@ -69,9 +70,11 @@ $('#import-dialog').addEventListener('cancel',()=>pendingImport=null);
 $('#import-backup').addEventListener('click',backup);
 $('#import-confirm').addEventListener('click',()=>{if(!pendingImport)return;state=pendingImport;pendingImport=null;storageIssue='';blockedStorage=false;save();$('#import-dialog').close();render();toast('学习记录已恢复。');});
 window.addEventListener('storage',event=>{if(event.key===STORE_KEY){blockedStorage=true;storageIssue='另一标签页修改了学习记录。此页已暂停覆盖存档，请先备份此页草稿，再刷新以加载新记录。';$('#save-state').textContent='其他标签页有更新';toast(storageIssue);}});
-function getChatContext(){const s=stage();const l=lessons.find(l=>l.id===selectedLesson&&l.stages.includes(s.id))||lessons.find(l=>l.stages.includes(s.id));return {stage:state.tab==='cases'?'observe':s.id,lesson:state.tab==='cases'?'T15':state.tab==='learn'?l?.id:'',label:state.tab==='roadmap'?'学习首页':state.tab==='cases'?'前台与后台模拟':s.nav+(state.tab==='learn'&&l?' / '+l.id:'')};}
+function getChatContext(){const s=stage();const l=lessons.find(l=>l.id===selectedLesson&&l.stages.includes(s.id))||lessons.find(l=>l.stages.includes(s.id));return {stage:state.tab==='cases'?'observe':s.id,lesson:state.tab==='cases'?'T15':state.tab==='learn'?l?.id:'',simulation:caseLab.snapshot(),label:state.tab==='roadmap'?'学习首页':state.tab==='cases'?'前台与后台模拟':s.nav+(state.tab==='learn'&&l?' / '+l.id:'')};}
 const chat=createChat({getContext:getChatContext});
+document.addEventListener('simulation-updated',()=>chat.refresh());
 if(location.hash==='#roadmap')state.tab='roadmap';
+if(location.hash==='#cases')state.tab='cases';
 render();
 
 submitter.detect();

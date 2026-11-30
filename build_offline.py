@@ -4,7 +4,7 @@ import re
 
 root = Path(__file__).resolve().parent
 dist = root / 'dist'
-modules = ['course', 'lessons', 'teaching', 'model', 'simulation', 'cases', 'submit', 'studio', 'chat-core', 'chat', 'app']
+modules = ['course', 'lessons', 'teaching', 'model', 'simulation', 'product-assets', 'cases', 'submit', 'studio', 'chat-core', 'chat', 'app']
 parts = []
 for name in modules:
     source = (dist / f'{name}.mjs').read_text()
