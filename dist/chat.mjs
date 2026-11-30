@@ -5,10 +5,22 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export function createChat({getContext}){
  const root=document.createElement('div');root.id='chat-widget';document.body.append(root);
  let opened=false,settings=false,key='',model=CHAT_MODELS[0],messages=[],draft='',busy=false,issue='',controller=null;
+ const settingsKey='checkout-lab-deepseek-settings-v1';
+ let savedLocally=false;
+ try{
+  const saved=JSON.parse(localStorage.getItem(settingsKey)||'null');
+  if(saved&&typeof saved.key==='string'&&/^[^\s]{8,256}$/.test(saved.key)){key=saved.key;savedLocally=true;}
+  if(CHAT_MODELS.includes(saved?.model))model=saved.model;
+ }catch{issue='浏览器本地设置暂时无法读取，请检查是否允许此网站保存数据。';}
+ function persistSettings(){
+  try{const value=JSON.stringify({key,model});localStorage.setItem(settingsKey,value);if(localStorage.getItem(settingsKey)!==value)throw new Error();savedLocally=true;return true;}
+  catch{savedLocally=false;return false;}
+ }
+
  function render(){
   const ctx=getContext();
   root.innerHTML=`<button id="chat-launcher" aria-expanded="${opened}" aria-controls="chat-panel"><span aria-hidden="true">✧</span> 问问老师${opened?' −':' +'}</button><section id="chat-panel" class="chat-panel" aria-label="AI 学习小窗" ${opened?'':'hidden'}><header class="chat-header"><div><strong>结账小老师 <span>✧</span></strong><small>${key?'DeepSeek · 页面内对话':'教材模式 · 配置 Key 后启用 AI'}</small></div><button id="chat-settings-toggle" aria-label="聊天设置" aria-expanded="${settings}" ${busy?'disabled':''}>⚙</button><button id="chat-close" aria-label="收起聊天小窗">×</button></header><div class="chat-context"><span>正在学 · ${esc(ctx.label||'学习首页')}</span><button id="chat-clear" ${busy||!messages.length?'disabled':''}>新对话</button></div>
-  <form id="chat-settings" class="chat-settings" ${settings?'':'hidden'}><label for="chat-key">DeepSeek API Key</label><input id="chat-key" type="password" autocomplete="off" spellcheck="false" maxlength="256" placeholder="${key?'已配置，填入可替换':'粘贴你的 API Key'}" ${busy?'disabled':''}><label for="chat-model">模型</label><select id="chat-model" ${busy?'disabled':''}>${CHAT_MODELS.map(m=>`<option value="${m}" ${m===model?'selected':''}>${m===CHAT_MODELS[0]?'Flash · 日常讲解':'Pro · 复杂分析'}</option>`).join('')}</select><p>Key 仅在本页内存中保留，刷新需重填。发送时，经本平台转发给 DeepSeek；问题、最近对话与相关教材会一并发送。</p><div><button class="button primary small" type="submit" ${busy?'disabled':''}>应用设置</button><button class="button quiet small" id="chat-forget" type="button" ${busy?'disabled':''}>清除 Key</button><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 Key ↗</a></div></form>
+  <form id="chat-settings" class="chat-settings" ${settings?'':'hidden'}><label for="chat-key">DeepSeek API Key</label><input id="chat-key" type="password" autocomplete="off" spellcheck="false" maxlength="256" placeholder="${key?(savedLocally?'已保存在本机，填入可替换':'已配置，填入可替换'):'粘贴你的 API Key'}" ${busy?'disabled':''}><label for="chat-model">模型</label><select id="chat-model" ${busy?'disabled':''}>${CHAT_MODELS.map(m=>`<option value="${m}" ${m===model?'selected':''}>${m===CHAT_MODELS[0]?'Flash · 日常讲解':'Pro · 复杂分析'}</option>`).join('')}</select><p>Key 保存在此设备的当前浏览器中，刷新或重新打开会自动读取；可随时清除。发送时，经本平台转发给 DeepSeek；问题、最近对话与相关教材会一并发送。</p><div><button class="button primary small" type="submit" ${busy?'disabled':''}>应用设置</button><button class="button quiet small" id="chat-forget" type="button" ${busy?'disabled':''}>清除 Key</button><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 Key ↗</a></div></form>
   <div class="chat-messages" role="log" aria-label="聊天记录" aria-live="polite" aria-relevant="additions text">${!messages.length?`<div class="chat-welcome"><span>✧</span><h3>哪里没懂，直接问。</h3><p>我会结合你正在看的课程讲解。可以从一个小问题开始。</p><div>${['没付款也会有订单吗？','没有商家后台怎么学？','支付超时为什么不能再付？'].map(q=>`<button data-chat-question="${q}">${q} ↗</button>`).join('')}</div></div>`:messages.map(m=>`<article class="chat-message ${m.role}"><small>${m.role==='user'?'你':m.local?'教材摘录 · 非 AI 回答':'小老师 · DeepSeek'}</small><div>${esc(m.content)}</div></article>`).join('')}${busy?'<div class="chat-thinking" role="status">✧ 正在结合课程思考…</div>':''}</div>
   <div class="chat-error" role="status" ${issue?'':'hidden'}>${esc(issue)}${messages.at(-1)?.role==='user'&&!busy?'<button id="chat-retry">重试本次问题</button>':''}</div><form id="chat-form"><label class="sr-only" for="chat-input">向 AI 老师提问</label><textarea id="chat-input" maxlength="4000" rows="2" placeholder="写下问题，Enter 发送，Shift + Enter 换行">${esc(draft)}</textarea><div class="chat-composer-foot"><span>${key?'发送到 DeepSeek · 课程上下文已开启':'未配置 Key · 只查找本地教材'}</span>${busy?'<button class="button quiet small" type="button" id="chat-stop">停止</button>':'<button class="button primary small" type="submit">发送 ↑</button>'}</div></form></section>`;
   const log=root.querySelector('.chat-messages');log.scrollTop=log.scrollHeight;
@@ -53,7 +65,7 @@ export function createChat({getContext}){
   if(b.id==='chat-launcher'){if(opened)close();else open();}
   if(b.id==='chat-close')close();
   if(b.id==='chat-settings-toggle'){settings=!settings;render();if(settings)root.querySelector('#chat-key').focus();}
-  if(b.id==='chat-forget'){key='';issue='Key 已清除。当前为教材模式。';render();}
+  if(b.id==='chat-forget'){try{localStorage.removeItem(settingsKey);if(localStorage.getItem(settingsKey)!==null)throw new Error();key='';savedLocally=false;issue='本机保存的 Key 已清除。当前为教材模式。';}catch{issue='浏览器未允许清除本地设置，请在浏览器的网站数据中清除后再试。';}render();}
   if(b.id==='chat-clear'&&!busy){messages=[];issue='';draft='';render();root.querySelector('#chat-input').focus();}
   if(b.id==='chat-stop')controller?.abort('stopped');
   if(b.id==='chat-retry')send(true);
@@ -66,7 +78,7 @@ export function createChat({getContext}){
    const value=root.querySelector('#chat-key').value.trim();
    if(value&&!/^[^\s]{8,256}$/.test(value)){issue='Key 格式不正确，请重新粘贴。';render();return;}
    if(value)key=value;
-   model=root.querySelector('#chat-model').value;settings=false;issue=key?'已应用设置。发送问题后会调用你的 DeepSeek API。':'尚未填写 Key，当前为教材模式。';render();root.querySelector('#chat-input').focus();
+   model=root.querySelector('#chat-model').value;const stored=key?persistSettings():false;settings=false;issue=key?(stored?'Key 已保存在本机。刷新或重新打开后会自动使用。':'本地保存失败：浏览器未允许写入，当前仅本次页面可用。请允许网站保存数据后重新应用设置。'):'尚未填写 Key，当前为教材模式。';render();root.querySelector('#chat-input').focus();
   }
  });
  root.addEventListener('keydown',e=>{
