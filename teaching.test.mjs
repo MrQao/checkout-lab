@@ -16,7 +16,11 @@ const cases=[
  ['webhook 重复通知，幂等是什么意思','T10'],
  ['PRD 的验收标准怎么写','T11'],
  ['漏斗转化率的分子分母和窗口','T12'],
- ['GA4 埋点 purchase 事件字段怎么关联','T13']
+ ['GA4 埋点 purchase 事件字段怎么关联','T13'],
+ ['为什么观察这些显而易见的东西，对我有什么帮助','T14'],
+ ['观察记录如何用于产品工作','T14'],
+ ['没有后台有什么意义，是不是该搭一个后台镜像','T15'],
+ ['用前后台联动理解订单记录用途和库存账本','T15']
 ];
 test('regression questions retrieve the relevant lesson in top three, without stage filtering',()=>{
  for(const [query,id] of cases)assert.ok(retrieveLessons({query}).some(x=>x.lesson.id===id),`${id}: ${query}`);
@@ -49,4 +53,14 @@ test('attached retrieval has teaching, examples, source boundaries, and no manda
 test('every lesson has a teachable explanation, demonstration, boundary and valid source metadata',()=>{
  assert.equal(new Set(lessons.map(x=>x.id)).size,lessons.length);
  for(const lesson of lessons){for(const k of ['explanation','why','example','exercise','boundary'])assert.ok(lesson[k]?.length>10,`${lesson.id}.${k}`);for(const id of lesson.sources){assert.ok(sources[id]);assert.ok(sources[id].url.startsWith('https://'));assert.ok(sources[id].checked);}}
+});
+
+test('observation value and backend simulation guidance are attached to teaching handoffs',()=>{
+ const value=teachingContext({query:'为什么观察这些显而易见的东西，对我有什么帮助',stage:'observe'}).text;
+ assert.match(value,/\[T14\]/);assert.match(value,/局部验收示例/);assert.match(value,/不意味着必须改版/);
+ const sim=teachingContext({query:'没有后台有什么意义，是不是该搭一个后台镜像',stage:'observe'}).text;
+ assert.match(sim,/\[T15\]/);assert.match(sim,/前台与后台模拟/);assert.match(sim,/未知结果先提供原支付查询入口/);assert.match(sim,/不能作为品牌事实/);
+ const s=emptyState();s.work.observe.fields.unknown='观察记录如何用于产品工作';
+ assert.match(paragraphAssignment(s,'observe','unknown'),/\[T14\]/);
+ assert.match(handoff(s,'observe'),/\[T14\]/);
 });
