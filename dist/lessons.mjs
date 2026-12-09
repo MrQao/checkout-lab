@@ -1,6 +1,6 @@
 import {sourceCourseLessons} from './source-course.mjs';
 // Authored teaching notes. Official sources support only the indicated platform facts.
-export const KNOWLEDGE_VERSION='2026-12-07.1';
+export const KNOWLEDGE_VERSION='2026-12-09.1';
 export const sources={
  shopifyCheckout:{title:'Shopify · Checkout',url:'https://help.shopify.com/en/manual/checkout-settings',checked:'2026-11-20',scope:'Shopify 平台说明，不据此断定 Gymshark 的配置'},
  shopifyOrders:{title:'Shopify · Order statuses',url:'https://help.shopify.com/en/manual/fulfillment/managing-orders/order-status',checked:'2026-11-20',scope:'Shopify 订单与支付状态说明'},

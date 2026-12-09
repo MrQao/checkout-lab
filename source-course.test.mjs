@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {sourceCourseLessons,tutorialSources,paidCourse,renderSourceCourse} from './dist/source-course.mjs';
 import {createAcademy} from './dist/academy.mjs';
 import {buildChatMessages,validateChatPayload} from './dist/chat-core.mjs';
-import {retrieveLessons} from './dist/teaching.mjs';
+import {retrieveLessons,teachingContext} from './dist/teaching.mjs';
 
 test('source-led lessons expose originals and paid-course access boundaries',()=>{
  assert.equal(sourceCourseLessons.length,14);
@@ -34,4 +34,16 @@ test('default entry, saved source notes and current source citations reach the t
   assert.match(messages[0].content,/未覆盖的问题说明缺口/);
   validateChatPayload({model:'deepseek-flash',messages});
  }finally{for(const [k,v] of Object.entries(prev)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
+});
+
+ test('RAG includes every current lesson guide, example, reading and source boundary',()=>{
+ for(const l of sourceCourseLessons){
+  const result=retrieveLessons({query:l.title,stage:'source-course'});
+  assert.equal(result[0]?.lesson.id,l.id);
+  const context=teachingContext({query:l.title,stage:'source-course'}).text;
+  for(const value of [l.synopsis,l.explanation,l.example,l.reading,l.deliverable,l.boundary])assert.ok(context.includes(value),`${l.id}: missing ${value}`);
+  for(const ref of l.chapterReferences){assert.ok(context.includes(ref.url));assert.ok(context.includes(ref.scope));for(const section of ref.sections)assert.ok(context.includes(section));}
+ }
+ const reading=sourceCourseLessons.find(l=>l.reading.includes('Cookie'));
+ if(reading)assert.ok(retrieveLessons({query:'Cookie Redis',stage:'source-course'}).some(x=>x.lesson.id===reading.id));
 });

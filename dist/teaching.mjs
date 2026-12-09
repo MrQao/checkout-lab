@@ -23,9 +23,9 @@ export function retrieveLessons({query='',stage='',field='',limit=3}={}){
  const text=String(query).toLowerCase(),q=tokens(text);
  const pool=stage==='source-course'?lessons.filter(l=>l.stages.includes('source-course')):lessons;
  const ranked=pool.map(lesson=>{
-  const title=tokens(lesson.title),body=tokens(lesson.explanation+' '+lesson.tags.join(' ')+' '+(lesson.deepDive||[]).map(s=>s.body).join(' '));
+  const title=tokens(lesson.title),body=tokens([lesson.explanation,lesson.tags.join(' '),lesson.synopsis,lesson.example,lesson.why,lesson.reading,lesson.deliverable,lesson.exercise,lesson.boundary,...(lesson.deepDive||[]).map(s=>s.body),...(lesson.chapterReferences||[]).map(s=>[s.title,...(s.sections||[]),s.scope].join(' '))].filter(Boolean).join(' '));
   let semantic=0;
-  for(const term of q){if(title.has(term))semantic+=3;else if(body.has(term))semantic+=0.6;}
+  for(const term of q){if(title.has(term))semantic+=3;else if(body.has(term))semantic+=/^[a-z_]/.test(term)?2:0.6;}
   const matched=lesson.tags.filter(tag=>text.includes(tag.toLowerCase()));
   semantic+=matched.reduce((n,t)=>n+Math.min(t.length,5)*2,0);
   const curriculum=lesson.stages.includes(stage)?2:0;
@@ -44,6 +44,6 @@ export function teachingMode(answer,requested='auto'){
 export function teachingContext({query,stage,field,mode='auto'}={}){
  const selected=retrieveLessons({query,stage,field}),resolved=teachingMode(query||'',mode);
  const action={teach:'先讲清楚：直接回答追问；新知识先展开具体场景，用白话讲经过，再解释术语并逐步示范；可以不布置作业。',practice:'带练一小步：先演示一个局部，再邀请我完成一个相近的小动作；不会时回到讲解。',review:'温和评审草稿：先回应思路，再挑一个最值得改进的问题，解释原因并给局部示范；无需打分。'}[resolved];
- const blocks=selected.map(({lesson:l,reason})=>`[${l.id}] ${l.title}\n选择原因：${reason}\n讲解：${l.explanation}\n业务价值：${l.why}\n${l.example}\n可选练习：${l.exercise}\n深入分析：${(l.deepDive||[]).map(s=>s.heading+"："+s.body).join("\n")}\n适用边界：${l.boundary}${l.method?"\n分析方法："+l.method+"\n产出与质量标准："+l.deliverable+"；"+l.assessment:""}${l.chapterReferences?"\n延伸阅读（仅支持各自标注范围）："+l.chapterReferences.map(r=>r.title+" "+r.url+"；范围："+r.scope).join("\n"):""}\n${l.sources.map(id=>{const s=sources[id];return `来源：${s.title} ${s.url}（核对 ${s.checked}；${s.scope}）`;}).join('\n')||'来源：课程原创教学说明与示例，非案例站事实。'}`).join('\n\n');
+ const blocks=selected.map(({lesson:l,reason})=>`[${l.id}] ${l.title}\n选择原因：${reason}\n${l.synopsis?"本章梗概与本课内容："+l.synopsis+"\n":""}讲解：${l.explanation}\n业务价值：${l.why}\n${l.example}\n${l.reading?"原教程阅读顺序："+l.reading+"\n":""}${l.deliverable&&!l.method?"连接到产品工作："+l.deliverable+"\n":""}可选练习：${l.exercise}\n深入分析：${(l.deepDive||[]).map(s=>s.heading+"："+s.body).join("\n")}\n适用边界：${l.boundary}${l.method?"\n分析方法："+l.method+"\n产出与质量标准："+l.deliverable+"；"+l.assessment:""}${l.chapterReferences?"\n延伸阅读（仅支持各自标注范围）："+l.chapterReferences.map(r=>r.title+" "+r.url+"；作者/发布方："+(r.author||r.publisher||"未注明")+"；年代："+(r.date||"未注明")+"；阅读位置："+(r.sections||[]).join("、")+"；范围："+r.scope).join("\n"):""}\n${l.sources.map(id=>{const s=sources[id];return `来源：${s.title} ${s.url}（核对 ${s.checked}；${s.scope}）`;}).join('\n')||'来源：课程原创教学说明与示例，非案例站事实。'}`).join('\n\n');
  return {mode:resolved,selected,text:`【教学约定】\n${TEACHING_POLICY}\n\n当前方式：${action}\n\n【按本次问题检索的教学内容 · ${KNOWLEDGE_VERSION}】\n${blocks||'资料库未命中相关内容。请直接说明资料缺口，必要时查官方资料，不硬套其他课题。'}`};
 }
