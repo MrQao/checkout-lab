@@ -11,6 +11,7 @@ import subprocess
 import threading
 import webbrowser
 from chat_backend import relay_chat
+from local_settings import read_settings, save_settings
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PROJECT_THREAD = '01a1f80c-7358-7d10-8783-0b828d2a1d60'
@@ -29,7 +30,8 @@ def queue_assignment(prompt, executable, runner=subprocess.run):
             'message': '本段作业已加入项目会话队列。' + ('请打开该会话查看是否已开始评审。' if warning else '请到项目会话查看 GPT 的评审。')}
 
 
-def make_handler(executable, csrf):
+def make_handler(executable, csrf, env_path=None):
+    env_path = Path(env_path) if env_path is not None else ROOT / ".env"
     requests = {}
     lock = threading.Lock()
 
@@ -61,6 +63,12 @@ def make_handler(executable, csrf):
         def do_GET(self):
             if not self.valid_host():
                 return self.json_response(403, {'error': '仅允许本机访问。'})
+            if self.path == '/api/chat-settings':
+                try:
+                    saved = read_settings(env_path)
+                    return self.json_response(200, {'configured': bool(saved['key']), 'model': saved['model'], 'storage': 'env'})
+                except OSError:
+                    return self.json_response(500, {'error': 'Cannot read local settings.'})
             if self.path == '/api/assignment-config':
                 return self.json_response(200, {'csrf': csrf, 'threadId': PROJECT_THREAD})
             if self.path.startswith('/api/'):
@@ -77,7 +85,15 @@ def make_handler(executable, csrf):
                 payload = json.loads(self.rfile.read(size))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return self.json_response(400, {'error': '聊天请求格式不正确。'})
-            code, result = relay_chat(payload, self.headers.get('Authorization', ''))
+            authorization = self.headers.get('Authorization', '')
+            if not authorization:
+                try:
+                    saved = read_settings(env_path)
+                except OSError:
+                    return self.json_response(500, {'error': 'Cannot read local settings.'})
+                if saved['key']:
+                    authorization = 'Bearer ' + saved['key']
+            code, result = relay_chat(payload, authorization)
             try:
                 self.json_response(code, result)
             except (BrokenPipeError, ConnectionResetError):
@@ -89,6 +105,19 @@ def make_handler(executable, csrf):
             token = self.headers.get('X-Assignment-CSRF', '')
             if not self.valid_host() or origin not in expected or not hmac.compare_digest(token, csrf):
                 return self.json_response(403, {'error': '请在本地学习网站中点击提交。'})
+            if self.path == '/api/chat-settings':
+                if self.headers.get_content_type() != 'application/json':
+                    return self.json_response(415, {'error': 'Invalid settings format.'})
+                try:
+                    size = int(self.headers.get('Content-Length', '0'))
+                    if not 0 < size <= 2048:
+                        raise ValueError('Settings too large.')
+                    result = save_settings(env_path, json.loads(self.rfile.read(size)))
+                except (ValueError, TypeError, UnicodeDecodeError):
+                    return self.json_response(400, {'error': 'Key or model settings are invalid.'})
+                except OSError:
+                    return self.json_response(500, {'error': 'Unable to save local .env settings.'})
+                return self.json_response(200, result)
             if self.path == '/api/chat':
                 return self.do_chat()
             if self.path != '/api/assignments':

@@ -2,6 +2,8 @@ import http.client
 import json
 import subprocess
 import threading
+import tempfile
+from pathlib import Path
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -28,7 +30,9 @@ class QueueTests(unittest.TestCase):
 
 class BridgeTests(unittest.TestCase):
     def setUp(self):
-        self.server = ThreadingHTTPServer(('127.0.0.1', 0), app.make_handler('/codex', 'test-token'))
+        self.directory = tempfile.TemporaryDirectory()
+        self.env_path = Path(self.directory.name) / '.env'
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), app.make_handler('/codex', 'test-token', self.env_path))
         self.worker = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.worker.start()
         self.origin = f'http://127.0.0.1:{self.server.server_port}'
@@ -37,6 +41,7 @@ class BridgeTests(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.worker.join()
+        self.directory.cleanup()
 
     def post(self, payload, origin=None, token='test-token', path='/api/assignments', authorization=''):
         c = http.client.HTTPConnection('127.0.0.1', self.server.server_port)
@@ -56,6 +61,39 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.post(payload, path='/api/chat', origin='https://other.example')[0], 403)
         self.assertEqual(self.post(payload, path='/api/chat', token='wrong')[0], 403)
         relay.assert_not_called()
+
+    @patch.object(app, 'relay_chat')
+    def test_env_persistence_metadata_chat_and_clear(self, relay):
+        self.env_path.write_text('OTHER_SETTING=keep\n')
+        secret = 'dummy-key-for-test-only'
+        status, saved = self.post({'key': secret, 'model': 'deepseek-v4-pro'}, path='/api/chat-settings')
+        self.assertEqual(status, 200)
+        self.assertTrue(saved['configured'])
+        self.assertNotIn(secret, json.dumps(saved))
+        self.assertEqual(self.env_path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(app.read_settings(self.env_path)['key'], secret)
+        self.assertIn('OTHER_SETTING=keep', self.env_path.read_text())
+        c = http.client.HTTPConnection('127.0.0.1', self.server.server_port)
+        c.request('GET', '/api/chat-settings')
+        response = c.getresponse()
+        metadata = json.loads(response.read()); c.close()
+        self.assertTrue(metadata['configured'])
+        self.assertNotIn(secret, json.dumps(metadata))
+        relay.return_value = (200, {'content': 'ok'})
+        payload = {'model': 'deepseek-v4-pro', 'messages': []}
+        self.assertEqual(self.post(payload, path='/api/chat')[0], 200)
+        relay.assert_called_once_with(payload, 'Bearer ' + secret)
+        self.assertEqual(self.post({'clear': True}, path='/api/chat-settings')[0], 200)
+        self.assertEqual(app.read_settings(self.env_path)['key'], '')
+        self.assertNotIn(secret, self.env_path.read_text())
+
+    def test_env_rejects_foreign_writes_invalid_key_and_bad_model(self):
+        endpoint = '/api/chat-settings'
+        self.assertEqual(self.post({'key': 'dummy-test-key'}, path=endpoint, origin='https://other.example')[0], 403)
+        self.assertEqual(self.post({'key': 'dummy-test-key'}, path=endpoint, token='wrong')[0], 403)
+        for payload in ({'key': 'bad\nkey'}, {'model': []}, {'clear': False}, {'key': 'x'}):
+            self.assertEqual(self.post(payload, path=endpoint)[0], 400)
+        self.assertFalse(self.env_path.exists())
 
     @patch.object(app, 'queue_assignment')
     def test_submission_and_idempotency(self, queue):

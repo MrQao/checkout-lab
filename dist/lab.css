@@ -11,3 +11,18 @@
 @media(max-width:1200px){.gym-home-hero{margin:-22px -22px 0;min-height:400px}.gym-home-photo{min-height:400px}.gym-home-copy{padding:35px 25px}.gym-home-copy h2{font-size:36px}.collection-editorial{padding:25px}.collection-editorial>h3{font-size:17px}}
 @media(max-width:900px){.gym-home-hero{grid-template-columns:1fr}.gym-home-photo{min-height:0;height:350px}.gym-home-photo img{object-position:center 25%}.gym-home-copy{padding:35px}.gym-home-copy h2{font-size:48px}.collection-editorial{padding:20px}.collection-editorial>h3{font-size:16px}.collection-grid{gap:18px}.gym-home-benefits{gap:12px}.gym-home-benefits strong{font-size:9px}.gym-home-benefits span{font-size:8px}.gym-featured>h2{font-size:22px}}
 @media(max-width:520px){.gym-home-hero{margin:-18px -18px 0}.gym-home-photo{height:350px}.gym-home-copy{padding:32px 25px}.gym-home-copy h2{font-size:43px}.gym-home-benefits{grid-template-columns:1fr;gap:19px}.gym-home-benefits>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.gym-home-benefits span{margin:0}.collection-grid{grid-template-columns:1fr}.collection-editorial{padding:28px}.gym-featured>h2{font-size:21px}}
+.source-reading > section { margin: 28px 0; }
+.source-reading h3 { margin: 0 0 12px; font-size: 19px; line-height: 1.5; }
+.source-reading p { margin: 0 0 16px; font-size: 17px; line-height: 1.95; }
+.source-reading .curriculum-sources p { font-size: 14px; line-height: 1.8; margin: 8px 0; }
+.source-reading .source-original { border-top: 1px solid #dce4d7; padding-top: 28px; }
+.source-reading textarea { width: 100%; min-height: 140px; margin: 12px 0; }
+.academy-hero.academy-hero-compact { padding-top: 24px; padding-bottom: 20px; }
+.academy-hero.academy-hero-compact h1 { font-size: 28px; margin: 10px 0; }
+.academy-hero.academy-hero-compact h1 br { display: none; }
+.academy-hero.academy-hero-compact > p { display: none; }
+@media (max-width: 600px) {
+ .source-reading p { font-size: 16px; }
+ .source-reading .lesson-bottom-nav { flex-wrap: wrap; gap: 12px; }
+ .source-reading .lesson-bottom-nav button { white-space: normal; }
+}

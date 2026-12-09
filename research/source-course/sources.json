@@ -1,0 +1,417 @@
+{
+  "checked": "2026-12-07",
+  "method": "公开正文核对；原文在发布方阅读，站内为补充导读与教学设定。未访问付费视频。",
+  "sources": [
+    {
+      "id": "goods",
+      "title": "产品经理必学：电商后台设计—商品模块",
+      "url": "https://www.woshipm.com/pmd/4732854.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-06-21",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、商品基本信息",
+        "二、全方位解构商品",
+        "三、商品拓展"
+      ],
+      "boundary": "类目层数与属性结构是作者的设计建议，按商品类型调整。"
+    },
+    {
+      "id": "stock",
+      "title": "5000字干货：产品经理必学之电商后台设计—库存模块",
+      "url": "https://www.woshipm.com/pmd/4766085.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-06-27",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、库存基本概念",
+        "二、库存分层流转"
+      ],
+      "boundary": "作者使用的销售、实物、锁定库存口径与 Shopify 不完全一致，不能混用等式。"
+    },
+    {
+      "id": "promo",
+      "title": "产品经理必学：电商后台设计—促销模块（上）",
+      "url": "https://www.woshipm.com/pmd/4821709.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-07-08",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、促销基本概念",
+        "促销后台",
+        "满X促销"
+      ],
+      "boundary": "活动策略不是收益保证；叠加次序、门槛口径应另写清楚。"
+    },
+    {
+      "id": "promo2",
+      "title": "5000字干货！带你了解电商后台促销模块设计（下）",
+      "url": "https://www.woshipm.com/operate/4888037.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-07-20",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、单品/套装促销",
+        "促销策略"
+      ],
+      "boundary": "仅用作促销结构的历史设计参考。原文预售不可退款等说法不能作为当前法律或通用政策依据，本路径不采用。"
+    },
+    {
+      "id": "coupon",
+      "title": "如何设计优惠券产品？5000字干货带你详细了解",
+      "url": "https://www.woshipm.com/pd/4959773.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-07-30",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、优惠券基本概念",
+        "优惠券创建、发放与使用相关部分"
+      ],
+      "boundary": "券的返还、失效、叠加和退款政策由具体业务确定。"
+    },
+    {
+      "id": "user",
+      "title": "8000字干货教你打造电商产品的用户体系",
+      "url": "https://www.woshipm.com/pd/5048293.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-08-16",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、用户账号",
+        "用户画像、付费会员、免费会员相关部分"
+      ],
+      "boundary": "账号不等于自然人；用户标签、身份处理与权限需按实际场景设计。"
+    },
+    {
+      "id": "cart",
+      "title": "你真的了解你的购物车吗？电商购物车解析",
+      "url": "https://www.woshipm.com/pd/5112651.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-08-28",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、你真的需要购物车吗？",
+        "二、购物车设计方法"
+      ],
+      "boundary": "文中各平台界面和功能描述属于2021年观察，不当作当前平台事实；Cookie/Redis 是示例实现。"
+    },
+    {
+      "id": "order",
+      "title": "如何设计电商订单产品？",
+      "url": "https://www.woshipm.com/pd/5133740.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-09-13",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、订单的生成与状态",
+        "父子订单",
+        "订单发货"
+      ],
+      "boundary": "订单生成时机、拆分维度、金额分摊及状态名称依业务设计，不是行业唯一方案。"
+    },
+    {
+      "id": "pay",
+      "title": "一文带你全面了解电商在线支付",
+      "url": "https://www.woshipm.com/pd/5148079.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-09-23",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、网银支付",
+        "第三方支付",
+        "对账"
+      ],
+      "boundary": "历史支付方式介绍不代表当前接入规则；本文不作为金融合规依据。"
+    },
+    {
+      "id": "after",
+      "title": "电商售后—售后流程与状态详解",
+      "url": "https://www.woshipm.com/pd/5180417.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-10-18",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、售后概览",
+        "退款、退货与换货流程相关部分"
+      ],
+      "boundary": "申请时限与退款规则是文中场景设计，不能视为现行法定期限或所有平台政策。"
+    },
+    {
+      "id": "merchant",
+      "title": "万字长文——关于平台电商生态建设",
+      "url": "https://www.woshipm.com/pd/5207940.html",
+      "author": "书丰",
+      "publisher": "人人都是产品经理",
+      "date": "2021-11-10",
+      "checked": "2026-12-07",
+      "access": "公开图文教程 · 已核对正文",
+      "sections": [
+        "一、理解不同视角的商家体系",
+        "平台方与店铺方核心模块相关部分"
+      ],
+      "boundary": "适用于平台与入驻商家的分析，不能直接套到单品牌自营站。"
+    },
+    {
+      "id": "research",
+      "title": "Plan user research for your service",
+      "url": "https://www.gov.uk/service-manual/user-research/plan-user-research-for-your-service",
+      "author": "User research community",
+      "publisher": "GOV.UK",
+      "checked": "2026-12-07",
+      "access": "官方方法指南 · 已核对正文",
+      "sections": [
+        "Decide your objectives and approach",
+        "Map out rounds of research",
+        "Involve your team",
+        "Share your findings"
+      ],
+      "boundary": "政府服务研究方法参考，不是电商专门课程。"
+    },
+    {
+      "id": "prd",
+      "title": "What is a Product Requirements Document (PRD)?",
+      "url": "https://www.atlassian.com/agile/product-management/requirements",
+      "author": "Atlassian",
+      "publisher": "Atlassian",
+      "checked": "2026-12-07",
+      "access": "官方方法教程 · 已核对正文",
+      "sections": [
+        "What is a product requirements document (PRD)?",
+        "What should a PRD include?"
+      ],
+      "boundary": "团队协作方法参考；不要求照搬工具或固定文档格式。"
+    },
+    {
+      "id": "ga4",
+      "title": "Measure ecommerce",
+      "url": "https://developers.google.com/analytics/devguides/collection/ga4/ecommerce",
+      "author": "Google",
+      "publisher": "Google for Developers",
+      "checked": "2026-12-07",
+      "access": "官方实现教程 · 已核对正文",
+      "sections": [
+        "Initiate the checkout process",
+        "Make a purchase or issue a refund"
+      ],
+      "boundary": "用来认识事件和字段；事件采集不自动证明产品改动带来增长。"
+    },
+    {
+      "id": "states",
+      "title": "How inventory states work",
+      "url": "https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states",
+      "author": "Shopify",
+      "publisher": "Shopify Help Center",
+      "checked": "2026-12-07",
+      "access": "官方操作指南 · 已核对正文",
+      "sections": [
+        "Inventory states",
+        "On hand inventory state"
+      ],
+      "boundary": "仅代表 Shopify 的状态口径。"
+    },
+    {
+      "id": "payment-status",
+      "title": "Payment status updates",
+      "url": "https://docs.stripe.com/payments/payment-intents/verifying-status",
+      "author": "Stripe",
+      "publisher": "Stripe Docs",
+      "checked": "2026-12-07",
+      "access": "官方实现教程 · 已核对正文",
+      "sections": [
+        "Monitor a PaymentIntent with webhooks"
+      ],
+      "boundary": "仅代表 Stripe 的支付模型，不代表微信、支付宝或案例品牌实现。"
+    },
+    {
+      "id": "refund",
+      "title": "Refunding orders",
+      "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/refunding-orders",
+      "author": "Shopify",
+      "publisher": "Shopify Help Center",
+      "checked": "2026-12-07",
+      "access": "官方操作指南 · 已核对正文",
+      "sections": [
+        "Refund part of an order",
+        "Restock an order"
+      ],
+      "boundary": "仅代表 Shopify 的操作行为，不代表商家售后承诺。"
+    }
+  ],
+  "sequence": [
+    {
+      "id": "R01",
+      "title": "商品体系与规格管理",
+      "sourceIds": [
+        "goods"
+      ],
+      "reading": "继续读原文的前后台类目部分：关注“商品归哪一类”和“买家从哪个入口找到它”为何可以不同。然后再看品牌与属性；不要先背所有字段。",
+      "deliverable": "商品信息结构与发布规则"
+    },
+    {
+      "id": "R02",
+      "title": "库存数量与订单占用",
+      "sourceIds": [
+        "stock",
+        "states"
+      ],
+      "reading": "先读作者的库存变动，再对照 Shopify 的状态表。把两个系统的定义分别写在各自表头。理解后再读多仓部分，区分全国有货与收货地区可配送。",
+      "deliverable": "库存口径与变动表"
+    },
+    {
+      "id": "R03",
+      "title": "促销活动与计算规则",
+      "sourceIds": [
+        "promo",
+        "promo2"
+      ],
+      "reading": "按上篇的场景→后台→满X规则阅读，再读下篇的单品与套装配置。预售退款与法律问题另行核实，不采用旧文的绝对表述。",
+      "deliverable": "活动规则和边界样例"
+    },
+    {
+      "id": "R04",
+      "title": "优惠券的领取、占用与使用",
+      "sourceIds": [
+        "coupon"
+      ],
+      "reading": "从原文的使用场景读起，再看创建、发放与生命周期。带着同一张券走一次，分清活动模板、用户领到的券和关联订单，不急着设计整套营销平台。",
+      "deliverable": "券生命周期与取消规则"
+    },
+    {
+      "id": "R05",
+      "title": "用户账号与会员权益",
+      "sourceIds": [
+        "user"
+      ],
+      "reading": "原文先读账号价值和登录，再读会员。用户画像部分作为扩展，不在未理解账号关系时一次引入。文中平台登录流程属于历史观察。",
+      "deliverable": "账号与会员关系"
+    },
+    {
+      "id": "R06",
+      "title": "购物车与结算前校验",
+      "sourceIds": [
+        "cart"
+      ],
+      "reading": "先读原文为什么需要购物车，再沿身份、展示、库存与更新理解设计。凑单推荐放在后面读；Cookie/Redis 不作为产品必选方案。",
+      "deliverable": "购物车变化与提交条件"
+    },
+    {
+      "id": "R07",
+      "title": "订单生成、拆分与履约",
+      "sourceIds": [
+        "order"
+      ],
+      "reading": "跟随原文下单页面顺序读生成与计算，再读父子订单和发货。新增字段时说明谁用它完成什么，不把订单详情当成字段堆积。",
+      "deliverable": "订单关联与履约流程"
+    },
+    {
+      "id": "R08",
+      "title": "支付结果与对账",
+      "sourceIds": [
+        "pay",
+        "payment-status"
+      ],
+      "reading": "主文先读买方、卖方与支付方的关系，再读第三方支付和对账；Stripe 补充只读状态与通知职责，不要求写SDK或进行真实支付。",
+      "deliverable": "支付异常处理与记录核对"
+    },
+    {
+      "id": "R09",
+      "title": "售后申请、退款与退货",
+      "sourceIds": [
+        "after",
+        "refund"
+      ],
+      "reading": "先按主文的订单节点理解售后原因，再分别读仅退款、退货退款和换货。对照 Shopify 的退款与补货选项，理解它们可分开处理。",
+      "deliverable": "售后单与资金实物状态"
+    },
+    {
+      "id": "R10",
+      "title": "平台与商家后台",
+      "sourceIds": [
+        "merchant"
+      ],
+      "reading": "先读三方关系，再分平台方与店铺方阅读模块。结算合规只记录为需专业核实的进阶议题，不从旧文推导当前法律结论。",
+      "deliverable": "角色权限与商家操作流程"
+    },
+    {
+      "id": "R11",
+      "title": "需求调研与问题定位",
+      "sourceIds": [
+        "research"
+      ],
+      "reading": "按指南的目标与方法→分轮计划→团队参与→分享发现阅读。把发现连回要改的业务环节；没有真实用户资源时，用已标明的模拟经历学习方法。",
+      "deliverable": "调研计划与问题记录"
+    },
+    {
+      "id": "R12",
+      "title": "需求文档与原型说明",
+      "sourceIds": [
+        "prd"
+      ],
+      "reading": "先读PRD目的，再读组成部分。用同一个小功能逐项对应目标、假设、需求和设计；不照抄一整份商城文档来冒充项目经验。",
+      "deliverable": "小功能PRD与状态原型"
+    },
+    {
+      "id": "R13",
+      "title": "验收与交付沟通",
+      "sourceIds": [
+        "prd"
+      ],
+      "reading": "回看PRD中需求、范围与协作更新的说明。这里的验收写法是本站补充，不宣称原文提供了电商测试课程；上线还需团队的发布与监控流程。",
+      "deliverable": "验收样例与变更说明"
+    },
+    {
+      "id": "R14",
+      "title": "交易数据与效果分析",
+      "sourceIds": [
+        "ga4"
+      ],
+      "reading": "先认识 begin_checkout、purchase、refund 的用途，再看交易标识、金额与币种。代码只作为字段关系示例；GA4教程不提供因果实验或完整求职训练。",
+      "deliverable": "事件口径与结果核对"
+    }
+  ],
+  "careerEvidence": [
+    {
+      "title": "慧策集团 · 2026校招/实习产品经理 J15149",
+      "url": "https://job.hdu.edu.cn/attachment/hdu/ueditor/file/20260127/8491_%E6%85%A7%E7%AD%96-2026%E6%8B%9B%E8%81%98%E7%AE%80%E7%AB%A0-CYZ.pdf",
+      "publisher": "企业招聘简章，由杭州电子科技大学就业网托管",
+      "level": "校招 / 实习",
+      "scope": "在导师带教下参与电商企业级 SaaS 产品；覆盖需求分析、产品设计、开发跟进、测试验收和用户培训。",
+      "boundary": "用于入门能力对照，未验证当前是否仍可投递。"
+    },
+    {
+      "title": "唯思 / Akulaku · 电商产品经理 J12422",
+      "url": "https://akulaku.zhiye.com/zpdetail/311203520",
+      "publisher": "企业招聘官网 · 发布于2026-11-19",
+      "level": "社会招聘 · 3–5年经验",
+      "scope": "交易、商品、商家链路；调研、PRD、上线验收与复盘；转化漏斗、GMV及AI应用。",
+      "boundary": "用于了解后续进阶方向，不是零基础入职门槛；两个样本不代表整体就业行情。"
+    }
+  ],
+  "paidCourse": {
+    "title": "起点课堂 · 电商产品经理从入门到进阶 / 电商产品经理必修课",
+    "url": "https://ke.qidianla.com/courses/ecpm1",
+    "status": "仅核实公开大纲，未访问付费视频与练习",
+    "scope": "公开目录覆盖商品、库存、促销、优惠券、用户、购物车、订单、支付、售后、商家和项目实战。",
+    "boundary": "付费可选，不要求购买。不能据目录保证授课质量、内容更新程度或就业结果。"
+  }
+}

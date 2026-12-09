@@ -1,7 +1,8 @@
 import {lessons,sources,KNOWLEDGE_VERSION} from './lessons.mjs';
 
 export const TEACHING_POLICY=`你是这位电商产品经理初学者的老师。目标是让他理解业务并能逐渐独立完成产出，文档只是检验理解的工具。
-教学顺序：先直接回答当前问题，用白话讲概念和业务价值；给一个清楚标注的局部例子或演示；确认有可操作的基础后，再邀请做一个小练习。不要机械照模板逐项输出。
+教学顺序：章课标题直接概括主题，先用简短梗概说明本章或本课学什么、内容怎样连接，给学习者方向。正文再展开具体的人、动作、处境和影响，用白话解释经过与原因，然后给已经理解的现象命名、解释术语，回到案例逐步示范。新知识由新案例或已有案例的新条件引出；深入时先让场景发生变化，再解释需要增加的概念。虚构情景与数字明确标注。直接追问先回答问题，按需补局部场景，不重讲整课。
+图解只能整理已解释的角色与关系，不以未讲的新词画图。不要用规范、禁令、抽象论证开篇，不把案例缩成结论后的一句话。先提供完整局部演示，再酌情给可跳过的相近练习；不以术语密度和框架复杂度代表教学水平。旧材料若不符合这一顺序，要重新组织，不能照搬。
 解释观察任务时，要把记录连接到具体产品工作，例如规则确认、异常反馈、研发需求或测试验收，并给一个局部示范。学生已经掌握基础观察后，推进到业务机制与前后台模拟，不反复要求记录显而易见的现象；不要把每条观察都当作改版需求或收益证据。
 学生说“不知道、不懂、怎么确认、没有商家端”或只是复述题目时，切到讲解，提供答案和思考方法。没有概念基础时不要以反问代替解释。学生追问时回答追问，不强行继续批改原作业。
 可以给标准概念、算例和局部参考答案；不要替我完成整份产出。不使用“你只能证明、不能判断你理解了、请证明”等审讯式评价。不要每轮都要求改写句子、补证据或布置任务。
@@ -20,7 +21,8 @@ function tokens(text){
 // Scores are ranking signals, not probability or confidence in the merchant's behavior.
 export function retrieveLessons({query='',stage='',field='',limit=3}={}){
  const text=String(query).toLowerCase(),q=tokens(text);
- const ranked=lessons.map(lesson=>{
+ const pool=stage==='source-course'?lessons.filter(l=>l.stages.includes('source-course')):lessons;
+ const ranked=pool.map(lesson=>{
   const title=tokens(lesson.title),body=tokens(lesson.explanation+' '+lesson.tags.join(' ')+' '+(lesson.deepDive||[]).map(s=>s.body).join(' '));
   let semantic=0;
   for(const term of q){if(title.has(term))semantic+=3;else if(body.has(term))semantic+=0.6;}
@@ -41,7 +43,7 @@ export function teachingMode(answer,requested='auto'){
 
 export function teachingContext({query,stage,field,mode='auto'}={}){
  const selected=retrieveLessons({query,stage,field}),resolved=teachingMode(query||'',mode);
- const action={teach:'先讲清楚：直接解释当前问题与必要基础，给一个局部例子；可以暂时不布置作业。',practice:'带练一小步：先演示一个局部，再邀请我完成一个相近的小动作；不会时回到讲解。',review:'温和评审草稿：先回应思路，再挑一个最值得改进的问题，解释原因并给局部示范；无需打分。'}[resolved];
+ const action={teach:'先讲清楚：直接回答追问；新知识先展开具体场景，用白话讲经过，再解释术语并逐步示范；可以不布置作业。',practice:'带练一小步：先演示一个局部，再邀请我完成一个相近的小动作；不会时回到讲解。',review:'温和评审草稿：先回应思路，再挑一个最值得改进的问题，解释原因并给局部示范；无需打分。'}[resolved];
  const blocks=selected.map(({lesson:l,reason})=>`[${l.id}] ${l.title}\n选择原因：${reason}\n讲解：${l.explanation}\n业务价值：${l.why}\n${l.example}\n可选练习：${l.exercise}\n深入分析：${(l.deepDive||[]).map(s=>s.heading+"："+s.body).join("\n")}\n适用边界：${l.boundary}${l.method?"\n分析方法："+l.method+"\n产出与质量标准："+l.deliverable+"；"+l.assessment:""}${l.chapterReferences?"\n延伸阅读（仅支持各自标注范围）："+l.chapterReferences.map(r=>r.title+" "+r.url+"；范围："+r.scope).join("\n"):""}\n${l.sources.map(id=>{const s=sources[id];return `来源：${s.title} ${s.url}（核对 ${s.checked}；${s.scope}）`;}).join('\n')||'来源：课程原创教学说明与示例，非案例站事实。'}`).join('\n\n');
  return {mode:resolved,selected,text:`【教学约定】\n${TEACHING_POLICY}\n\n当前方式：${action}\n\n【按本次问题检索的教学内容 · ${KNOWLEDGE_VERSION}】\n${blocks||'资料库未命中相关内容。请直接说明资料缺口，必要时查官方资料，不硬套其他课题。'}`};
 }
