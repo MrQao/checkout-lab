@@ -46,7 +46,7 @@ def make_handler(executable, csrf, env_path=None):
         def end_headers(self):
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Content-Security-Policy', "frame-ancestors 'none'")
+            self.send_header('Content-Security-Policy', "frame-ancestors 'self'" if self.path.startswith('/drawio/') else "frame-ancestors 'none'")
             super().end_headers()
 
         def json_response(self, code, value):

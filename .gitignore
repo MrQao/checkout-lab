@@ -5,3 +5,6 @@ __pycache__/
 .env.*
 !.env.example
 dist/server/
+
+# Local third-party editor assets, installed by scripts/install-drawing.py
+dist/drawio/
